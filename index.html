@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Procrastination Breaker – 2-Minute Task Starter. Break overwhelming tasks into tiny 2-minute actions, focus with a gentle countdown timer, and build unstoppable momentum.">
+  <meta name="theme-color" content="#2E7D6F">
+  <title>Procrastination Breaker — 2-Minute Task Starter</title>
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232E7D6F'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23FAF8F4' stroke-width='4.5' stroke-dasharray='88 32' stroke-linecap='round' transform='rotate(-90 32 32)'/%3E%3Cpath d='M32 21v11l8 5' fill='none' stroke='%23E9B44C' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Google Fonts with fast system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Subtle ambient decorative blobs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Confetti canvas for gentle celebration -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" class="brand" id="brand-home-btn" aria-label="Go to Procrastination Breaker home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="13" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/>
+            <path d="M18 5a13 13 0 0 1 11.26 6.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 11v7l5 3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Procrastination Breaker</strong>
+          <small>2-Minute Task Starter</small>
+        </span>
+      </button>
+
+      <div class="header-actions">
+        <div class="streak-pill" id="header-streak" title="Your consecutive days completing at least one 2-minute step">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5c.8 3.2 4 5.2 4 9.2a4 4 0 0 1-8 0c0-1.6.7-3 1.5-4.1-.2 1.2.4 2.2 1.2 2.7-.2-2.7.5-5.6 1.3-7.8Z" fill="currentColor"/>
+          </svg>
+          <span id="header-streak-count">0</span>
+          <span class="streak-label">day streak</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="sound-toggle-btn" aria-label="Toggle completion sound chime" aria-pressed="true" title="Sound chime: On">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.2a9 9 0 0 1 0 13.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22 9l-6 6M16 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Switch color theme" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-shell">
+    <!-- Calm Step Flow Indicator -->
+    <nav class="flow-stepper" aria-label="Task starter progress">
+      <button type="button" class="flow-step is-active" data-nav-step="home" aria-current="step">
+        <span class="flow-num">1</span>
+        <span class="flow-name">Pick Task</span>
+      </button>
+      <span class="flow-connector" aria-hidden="true"></span>
+      <button type="button" class="flow-step" data-nav-step="breakdown" disabled>
+        <span class="flow-num">2</span>
+        <span class="flow-name">Tiny Step</span>
+      </button>
+      <span class="flow-connector" aria-hidden="true"></span>
+      <button type="button" class="flow-step" data-nav-step="timer" disabled>
+        <span class="flow-num">3</span>
+        <span class="flow-name">2-Min Timer</span>
+      </button>
+      <span class="flow-connector" aria-hidden="true"></span>
+      <button type="button" class="flow-step" data-nav-step="completion" disabled>
+        <span class="flow-num">4</span>
+        <span class="flow-name">Next Step</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================
+         SECTION 1: HOME PAGE / TASK INPUT
+         ===================================================== -->
+    <section id="home-section" class="stage-section is-visible" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          The 2-Minute Rule in action
+        </span>
+        <h1 id="hero-title">
+          Stop staring at the mountain.<br>
+          Just take <em>one tiny step.</em>
+        </h1>
+        <p class="hero-subtitle">
+          Enter any task you have been putting off. We'll shrink it into a calm, effortless
+          2-minute action and guide you through a gentle countdown so starting feels easy.
+        </p>
+      </div>
+
+      <div class="card input-card">
+        <form id="task-form" novalidate>
+          <label for="task-input" class="field-label">What task have you been avoiding?</label>
+          <div class="input-wrapper">
+            <textarea
+              id="task-input"
+              name="task"
+              rows="2"
+              maxlength="180"
+              placeholder="e.g., Write my research essay, clean my messy bedroom, study for math exam..."
+              aria-describedby="task-input-hint task-error"
+              autocomplete="off"
+            ></textarea>
+            <span class="char-count" id="char-count" aria-live="off">0/180</span>
+          </div>
+
+          <p class="field-error" id="task-error" role="alert" hidden></p>
+
+          <div class="input-footer">
+            <span id="task-input-hint" class="field-hint">
+              Don't overthink it — messy wording works great.
+            </span>
+            <button type="submit" class="btn btn-primary btn-lg" id="break-down-btn">
+              <span>Break It Down</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="quick-picks">
+          <span class="quick-picks-label">Or try a quick example:</span>
+          <div class="chip-group" role="group" aria-label="Example tasks">
+            <button type="button" class="chip" data-example="Write my college essay">Write my essay</button>
+            <button type="button" class="chip" data-example="Clean my messy bedroom">Clean my room</button>
+            <button type="button" class="chip" data-example="Study for my upcoming exam">Study for exam</button>
+            <button type="button" class="chip" data-example="Reply to overdue emails">Reply to emails</button>
+            <button type="button" class="chip" data-example="Start my coding project">Start coding project</button>
+            <button type="button" class="chip" data-example="Go for a workout">Workout</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calm Personal Progress Bar -->
+      <div class="stats-grid" aria-label="Your progress summary">
+        <div class="stat-card">
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div>
+            <strong id="stat-steps-completed">0</strong>
+            <span>Mini-tasks completed</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon stat-icon-teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 9v4l2.5 2M9 2h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div>
+            <strong id="stat-minutes-focused">0</strong>
+            <span>Focused minutes</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon stat-icon-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 2.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div>
+            <strong id="stat-tasks-finished">0</strong>
+            <span>Big tasks conquered</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resume active task banner (only visible if user has one in progress) -->
+      <div class="resume-banner card" id="resume-banner" hidden>
+        <div class="resume-copy">
+          <span class="resume-tag">In progress</span>
+          <p>Continue working on <strong id="resume-task-title"></strong></p>
+        </div>
+        <div class="resume-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="resume-task-btn">Resume</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="discard-resume-btn">Start fresh</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SECTION 2: TASK BREAKDOWN
+         ===================================================== -->
+    <section id="breakdown-section" class="stage-section" aria-labelledby="breakdown-heading" hidden>
+      <div class="section-header-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="back-to-home-btn">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Change task
+        </button>
+        <span class="category-badge" id="task-category-badge">Starter Plan</span>
+      </div>
+
+      <!-- Original avoided task card -->
+      <div class="big-task-pill card">
+        <div class="big-task-meta">
+          <span class="meta-label">Your big task</span>
+          <p class="big-task-title" id="display-big-task"></p>
+        </div>
+        <span class="step-progress-pill" id="step-progress-pill">Step 1 of 5</span>
+      </div>
+
+      <!-- Gentle visual arrow connector -->
+      <div class="shrink-arrow" aria-hidden="true">
+        <span class="shrink-pill">Shrunk into a 2-minute start</span>
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Highlighted 2-Minute Action Card -->
+      <article class="card mini-task-card">
+        <div class="mini-task-top">
+          <span class="time-badge">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 9v4l2.5 1.5M9.5 2h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span id="breakdown-duration-label">2 min action</span>
+          </span>
+          <span class="tiny-badge" id="shrunk-level-badge" hidden>Ultra-tiny mode</span>
+        </div>
+
+        <h2 id="breakdown-heading" class="mini-task-text"></h2>
+        <p class="mini-task-why" id="mini-task-why"></p>
+
+        <div class="progress-track" aria-label="Task ladder progress">
+          <div class="progress-fill" id="ladder-progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="mini-task-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="go-to-timer-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor"/>
+            </svg>
+            <span>Start 2-Minute Timer</span>
+          </button>
+
+          <div class="secondary-action-row">
+            <button type="button" class="btn btn-soft" id="make-smaller-btn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Make it smaller
+            </button>
+            <button type="button" class="btn btn-soft" id="swap-step-btn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-15.5-6.2L3 8m0-5v5h5M3 12a9 9 0 0 0 15.5 6.2L21 16m0 5v-5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Swap idea
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Encouraging quote strip -->
+      <div class="quote-strip">
+        <span class="quote-icon" aria-hidden="true">“</span>
+        <p id="breakdown-motivation"></p>
+        <button type="button" class="icon-btn icon-btn-sm" data-shuffle-quote="breakdown" aria-label="Show another motivational message" title="Another encouragement">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.6-6.3M21 3v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mini Roadmap Ladder -->
+      <div class="card ladder-card">
+        <div class="ladder-header">
+          <h3>Your tiny-step path</h3>
+          <span class="ladder-sub">One small step at a time</span>
+        </div>
+        <ol class="ladder-list" id="ladder-list"></ol>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SECTION 3: TIMER SECTION
+         ===================================================== -->
+    <section id="timer-section" class="stage-section" aria-labelledby="timer-task-heading" hidden>
+      <div class="section-header-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="back-to-breakdown-btn">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to step
+        </button>
+        <div class="duration-switcher" role="group" aria-label="Timer duration">
+          <button type="button" class="duration-pill" data-duration="60">1 min</button>
+          <button type="button" class="duration-pill is-active" data-duration="120">2 min</button>
+          <button type="button" class="duration-pill" data-duration="300">5 min</button>
+        </div>
+      </div>
+
+      <div class="card timer-card">
+        <div class="timer-task-banner">
+          <span class="meta-label">Current mini-task</span>
+          <h2 id="timer-task-heading" class="timer-task-title"></h2>
+        </div>
+
+        <!-- Circular Countdown Ring -->
+        <div class="timer-ring-wrap">
+          <div class="timer-glow" id="timer-glow" aria-hidden="true"></div>
+          <svg class="timer-ring" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="timer-ring-track" cx="130" cy="130" r="112" />
+            <circle class="timer-ring-progress" id="timer-ring-progress" cx="130" cy="130" r="112" />
+          </svg>
+          <div class="timer-center">
+            <span class="timer-status" id="timer-status">Ready to start</span>
+            <output class="timer-display" id="timer-display" for="timer-start-btn" aria-live="off">02:00</output>
+            <span class="timer-step-note" id="timer-step-note">Step 1 of 5</span>
+          </div>
+        </div>
+
+        <!-- Screen reader polite announcements -->
+        <div class="sr-only" id="timer-announcer" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- Motivational Message -->
+        <div class="timer-motivation-box">
+          <p id="timer-motivation"></p>
+          <button type="button" class="icon-btn icon-btn-sm" data-shuffle-quote="timer" aria-label="Show another motivational message" title="Another encouragement">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.6-6.3M21 3v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Primary Controls -->
+        <div class="timer-controls">
+          <button type="button" class="btn btn-primary btn-lg timer-primary-btn" id="timer-start-btn">
+            <svg class="icon-play" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor"/>
+            </svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+              <rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+            </svg>
+            <span id="timer-start-label">Start Timer</span>
+          </button>
+
+          <button type="button" class="btn btn-soft btn-lg" id="timer-reset-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Reset
+          </button>
+        </div>
+
+        <div class="timer-complete-row">
+          <button type="button" class="btn btn-success" id="mark-complete-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Mark Mini-Task Complete
+          </button>
+        </div>
+
+        <p class="shortcut-hint">
+          Shortcuts: <kbd>Space</kbd> Start/Pause · <kbd>R</kbd> Reset · <kbd>C</kbd> Complete
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SECTION 4: COMPLETION & NEXT STEP
+         ===================================================== -->
+    <section id="completion-section" class="stage-section" aria-labelledby="completion-heading" hidden>
+      <div class="card completion-card">
+        <div class="celebration-check" aria-hidden="true">
+          <svg viewBox="0 0 72 72" fill="none">
+            <circle class="check-ring" cx="36" cy="36" r="30" stroke="currentColor" stroke-width="4"/>
+            <path class="check-mark" d="M23 37l9 9 18-19" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <span class="eyebrow eyebrow-success" id="completion-badge">Mini-task complete!</span>
+        <h2 id="completion-heading">You broke the friction!</h2>
+        <p class="completion-message" id="completion-message"></p>
+
+        <div class="reward-pills" aria-label="Session rewards">
+          <span class="reward-pill">+1 mini-win</span>
+          <span class="reward-pill" id="reward-minutes-pill">+2 min focused</span>
+          <span class="reward-pill reward-pill-amber" id="reward-streak-pill">Streak active!</span>
+        </div>
+
+        <div class="completed-echo">
+          <span class="meta-label">Just finished</span>
+          <p id="just-finished-text"></p>
+        </div>
+
+        <!-- Next small step suggestion -->
+        <div class="next-step-panel" id="next-step-panel">
+          <div class="next-step-header">
+            <span class="meta-label">Your next 2-minute step</span>
+            <span class="step-progress-pill" id="next-step-pill">Step 2 of 5</span>
+          </div>
+          <p class="next-step-text" id="next-step-text"></p>
+
+          <div class="next-step-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="start-next-step-btn">
+              <span>Start Next 2-Min Step</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-soft" id="repeat-step-btn">
+              Do 2 more minutes
+            </button>
+          </div>
+
+          <!-- Optional custom next step input -->
+          <form class="custom-next-form" id="custom-next-form" novalidate>
+            <label for="custom-next-input" class="sr-only">Write your own custom next 2-minute step</label>
+            <input
+              type="text"
+              id="custom-next-input"
+              maxlength="140"
+              placeholder="Or type your own tiny next step..."
+              autocomplete="off"
+            >
+            <button type="submit" class="btn btn-soft btn-sm">Use my step</button>
+          </form>
+        </div>
+
+        <!-- Big task finished state -->
+        <div class="all-done-panel" id="all-done-panel" hidden>
+          <p class="all-done-text">
+            You completed the entire starter ladder for <strong id="all-done-task-name"></strong>.
+            Starting was the hardest part — and you did it.
+          </p>
+        </div>
+
+        <div class="completion-footer-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="finish-big-task-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 2.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            I finished the whole task!
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="reset-new-task-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Reset &amp; pick a new task
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         RECENT WINS HISTORY (Persistent in localStorage)
+         ===================================================== -->
+    <section class="wins-section" id="wins-section" aria-labelledby="wins-heading" hidden>
+      <div class="card wins-card">
+        <div class="wins-header">
+          <div>
+            <h3 id="wins-heading">Recent 2-minute wins</h3>
+            <p class="wins-sub">Every tiny step proves you can start.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="clear-history-btn">Clear history</button>
+        </div>
+
+        <!-- Inline confirmation bar (no browser confirm popups) -->
+        <div class="inline-confirm" id="clear-confirm-bar" role="alertdialog" aria-labelledby="clear-confirm-msg" hidden>
+          <span id="clear-confirm-msg">Clear all saved wins and reset stats?</span>
+          <div class="inline-confirm-btns">
+            <button type="button" class="btn btn-danger btn-xs" id="confirm-clear-yes">Yes, clear</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="confirm-clear-no">Cancel</button>
+          </div>
+        </div>
+
+        <ul class="wins-list" id="wins-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Start tiny. Build momentum. One 2-minute step at a time.</p>
+      <button type="button" class="footer-link-btn" id="open-about-btn">How the 2-Minute Rule works</button>
+    </div>
+  </footer>
+
+  <!-- Accessible About / How It Works Dialog -->
+  <dialog id="about-dialog" class="info-dialog" aria-labelledby="about-dialog-title">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h2 id="about-dialog-title">Why the 2-Minute Rule works</h2>
+        <button type="button" class="icon-btn icon-btn-sm" id="close-about-btn" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p>
+          Procrastination is rarely about laziness — it is usually about friction and overwhelm.
+          When a task feels huge, your brain resists starting.
+        </p>
+        <ul class="dialog-list">
+          <li><strong>Shrink the entry point:</strong> Make the first action so small it feels almost effortless.</li>
+          <li><strong>Commit to 2 minutes only:</strong> Give yourself full permission to stop when the timer rings.</li>
+          <li><strong>Let momentum carry you:</strong> Once you're in motion, continuing to the next small step feels natural.</li>
+        </ul>
+        <p class="dialog-note">
+          Your progress and recent wins are saved privately in your browser's local storage — no account needed.
+        </p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-primary" id="got-it-about-btn">Got it, let's start</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
